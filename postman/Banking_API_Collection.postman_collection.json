@@ -1,0 +1,234 @@
+{
+  "info": {
+    "_postman_id": "desafio-api-bancaria-001",
+    "name": "Desafio API Bancária",
+    "description": "Collection para testar a integração com API Bancária - OAuth2 + Extrato",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Get OAuth2 Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set(\"access_token\", jsonData.access_token);",
+              "    pm.environment.set(\"token_type\", jsonData.token_type);",
+              "    console.log(\"✅ Token obtido com sucesso!\");",
+              "    console.log(\"Token: \" + jsonData.access_token.substring(0, 50) + \"...\");",
+              "} else {",
+              "    console.log(\"❌ Erro ao obter token\");",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials"
+            }
+          ]
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{client_id}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{client_secret}}",
+              "type": "string"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/oauth2/token",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "oauth2",
+            "token"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2. Get Extrato - Conta 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    console.log(\"✅ Extrato obtido com sucesso!\");",
+              "    console.log(\"Agência: \" + jsonData.agencia);",
+              "    console.log(\"Conta: \" + jsonData.conta);",
+              "    console.log(\"Lançamentos: \" + jsonData.lancamentos.length);",
+              "} else if (pm.response.code === 401) {",
+              "    console.log(\"❌ Token inválido ou expirado. Execute 'Get OAuth2 Token' primeiro.\");",
+              "} else {",
+              "    console.log(\"❌ Erro: \" + pm.response.code);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/extrato?agencia=0001&conta=123456-7",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "extrato"
+          ],
+          "query": [
+            {
+              "key": "agencia",
+              "value": "0001"
+            },
+            {
+              "key": "conta",
+              "value": "123456-7"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3. Get Extrato - Conta 2",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/extrato?agencia=0001&conta=765432-1",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "extrato"
+          ],
+          "query": [
+            {
+              "key": "agencia",
+              "value": "0001"
+            },
+            {
+              "key": "conta",
+              "value": "765432-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "4. Get Extrato - Conta 3",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/v1/extrato?agencia=4321&conta=987654-3",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "v1",
+            "extrato"
+          ],
+          "query": [
+            {
+              "key": "agencia",
+              "value": "4321"
+            },
+            {
+              "key": "conta",
+              "value": "987654-3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "5. Health Check",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{base_url}}/health",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "client_id",
+      "value": "test_client_id",
+      "type": "string"
+    },
+    {
+      "key": "client_secret",
+      "value": "test_client_secret",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "token_type",
+      "value": "Bearer",
+      "type": "string"
+    }
+  ]
+}
